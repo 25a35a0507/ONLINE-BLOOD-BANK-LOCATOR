@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Bloodbank — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- 
+     LOGIN PAGE
+-->
+<div class="page active" id="loginPage">
+  <div class="auth-page">
+    <div class="auth-left">
+      <div class="auth-rings">
+        <div class="aring"></div><div class="aring"></div><div class="aring"></div>
+      </div>
+      <div class="auth-brand">
+        <div class="auth-logo">Blood<span>Link</span> 🩸</div>
+        <p class="auth-tagline">India's largest real-time blood bank<br/>locator network. Saving lives every day.</p>
+      </div>
+      <div class="auth-visual">
+        <div class="drop-big">🩸</div>
+        <div class="auth-stats">
+          <div class="astat"><div class="astat-n">1,240+</div><div class="astat-l">Blood Banks</div></div>
+          <div class="astat"><div class="astat-n">312</div><div class="astat-l">Cities</div></div>
+          <div class="astat"><div class="astat-n">48K+</div><div class="astat-l">Units Live</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-right">
+      <div class="auth-form-box">
+        <div class="form-head">
+          <h2>Welcome back 👋</h2>
+          <p>Sign in to access real-time blood availability across India</p>
+        </div>
+
+        <div class="social-btns">
+          <button class="btn-social" onclick="socialLogin('Google')">🌐 Google</button>
+          <button class="btn-social" onclick="socialLogin('Facebook')">📘 Facebook</button>
+        </div>
+        <div class="auth-divider">or continue with email</div>
+
+        <div class="input-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com"/>
+          <span class="icon">✉️</span>
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="Enter your password"/>
+          <span class="icon" onclick="togglePass('loginPass',this)">👁️</span>
+        </div>
+
+        <div style="text-align:right;margin:-10px 0 16px">
+          <a style="color:var(--red);font-size:.82rem;font-weight:600;cursor:pointer" onclick="showToast('🔑','Reset Link Sent!','Check your email for password reset instructions.')">Forgot password?</a>
+        </div>
+
+        <button class="btn-auth" onclick="doLogin()">Sign In →</button>
+
+        <div class="auth-switch" style="margin-top:20px">
+          Don't have an account? <a onclick="goTo('registerPage')">Create one free</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--
+     REGISTER PAGE
+-->
+<div class="page hidden-right" id="registerPage">
+  <div class="auth-page">
+    <div class="auth-left">
+      <div class="auth-rings">
+        <div class="aring"></div><div class="aring"></div><div class="aring"></div>
+      </div>
+      <div class="auth-brand">
+        <div class="auth-logo">Blood<span>Link</span> 🩸</div>
+        <p class="auth-tagline">Join 2 million+ users finding<br/>blood in minutes, not hours.</p>
+      </div>
+      <div class="auth-visual">
+        <div class="drop-big">💉</div>
+        <div class="auth-stats">
+          <div class="astat"><div class="astat-n">2M+</div><div class="astat-l">Users</div></div>
+          <div class="astat"><div class="astat-n">15min</div><div class="astat-l">Avg Find</div></div>
+          <div class="astat"><div class="astat-n">99.9%</div><div class="astat-l">Uptime</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-right">
+      <div class="auth-form-box">
+        <div class="form-head">
+          <h2>Create Account 🚀</h2>
+          <p>Register to get alerts, track donations, and find blood instantly</p>
+        </div>
+
+        <div class="row2">
+          <div class="input-group">
+            <label>First Name</label>
+            <input type="text" id="regFirst" placeholder="Ravi"/>
+          </div>
+          <div class="input-group">
+            <label>Last Name</label>
+            <input type="text" id="regLast" placeholder="Kumar"/>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Email Address</label>
+          <input type="email" id="regEmail" placeholder="ravi@example.com"/>
+          <span class="icon">✉️</span>
+        </div>
+
+        <div class="input-group">
+          <label>Phone Number</label>
+          <input type="tel" id="regPhone" placeholder="+91 98765 43210"/>
+        </div>
+
+        <div class="row2">
+          <div class="input-group">
+            <label>Blood Group</label>
+            <select id="regBlood">
+              <option value="">Select</option>
+              <option>A+</option><option>A−</option>
+              <option>B+</option><option>B−</option>
+              <option>O+</option><option>O−</option>
+              <option>AB+</option><option>AB−</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>City</label>
+            <select id="regCity">
+              <option value="">Select</option>
+              <option>Kakinada</option><option>Hyderabad</option>
+              <option>Vijayawada</option><option>Visakhapatnam</option>
+              <option>Mumbai</option><option>Chennai</option>
+              <option>Delhi</option><option>Bangalore</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="regPass" placeholder="Min 8 characters" oninput="checkStrength(this.value)"/>
+          <span class="icon" onclick="togglePass('regPass',this)">👁️</span>
+          <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+        </div>
+
+        <div class="check-row">
+          <input type="checkbox" id="chkDonor"/>
+          <label for="chkDonor">Register as blood donor — help save lives 🩸</label>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="chkAlerts" checked/>
+          <label for="chkAlerts">Receive email alerts for blood requests near me</label>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="chkTerms"/>
+          <label for="chkTerms">I agree to <a href="#" style="color:var(--red)">Terms of Service</a> and <a href="#" style="color:var(--red)">Privacy Policy</a></label>
+        </div>
+
+        <button class="btn-auth" style="margin-top:12px" onclick="doRegister()">Create Account →</button>
+
+        <div class="auth-switch" style="margin-top:16px">
+          Already registered? <a onclick="goTo('loginPage')">Sign in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 
+     MAIN APP
+-->
+<div class="page hidden-right" id="mainApp">
+
+  <!-- Top Nav -->
+  <nav class="mnav">
+    <div class="mnav-logo">Blood<span>Link</span> 🩸</div>
+    <div class="mnav-tabs">
+      <button class="mtab active" onclick="scrollToHPage(0,this)">🏠 Home</button>
+      <button class="mtab" onclick="scrollToHPage(1,this)">🏥 Blood Banks</button>
+      <button class="mtab" onclick="scrollToHPage(2,this)">📍 Kakinada</button>
+      <button class="mtab" onclick="scrollToHPage(3,this)">🗺️ Map View</button>
+      <button class="mtab" onclick="scrollToHPage(4,this)">ℹ️ How It Works</button>
+      <button class="mtab" onclick="scrollToHPage(5,this)">🆘 Emergency</button>
+    </div>
+    <div class="mnav-user">
+      <div class="user-name" id="userNameDisplay">Welcome!</div>
+      <div class="user-avatar" id="userAvatarDisp">U</div>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Horizontal Pages -->
+  <div class="hscroll-container" id="hscroll">
+
+    <!-- ── H-PAGE 1: HERO ── -->
+    <div class="hpage" id="hp1">
+      <div class="hero-rings">
+        <div class="hring"></div><div class="hring"></div>
+      </div>
+      <div class="hero-content" style="padding-top:30px">
+        <div class="hero-badge"><span class="hdot"></span> Live Blood Availability</div>
+        <h1 class="hero-h">Find Blood Banks.<br/>Save <em>Lives Today.</em></h1>
+        <p class="hero-sub">Instantly locate the nearest blood banks, check real-time blood type availability across <strong style="color:var(--amber)">312 cities</strong> including Kakinada.</p>
+
+        <div class="srch-wrap">
+          <div class="srch-bar">
+            <input type="text" id="mainSearch" placeholder="Enter city, hospital or pincode…"/>
+            <select id="mainRadius">
+              <option>5 km</option><option>10 km</option><option>25 km</option><option>50 km</option>
+            </select>
+            <button class="srch-btn" onclick="mainDoSearch()">🔍 Search</button>
+          </div>
+        </div>
+
+        <div class="btype-row">
+          <span class="bchip active" onclick="filterBtype(this,'all')">All</span>
+          <span class="bchip" onclick="filterBtype(this,'A+')">A+</span>
+          <span class="bchip" onclick="filterBtype(this,'A−')">A−</span>
+          <span class="bchip" onclick="filterBtype(this,'B+')">B+</span>
+          <span class="bchip" onclick="filterBtype(this,'B−')">B−</span>
+          <span class="bchip" onclick="filterBtype(this,'O+')">O+</span>
+          <span class="bchip" onclick="filterBtype(this,'O−')">O−</span>
+          <span class="bchip" onclick="filterBtype(this,'AB+')">AB+</span>
+          <span class="bchip" onclick="filterBtype(this,'AB−')">AB−</span>
+        </div>
+
+        <div class="stats-strip">
+          <div class="sstat"><div class="sstat-n">1,240+</div><div class="sstat-l">Blood Banks</div></div>
+          <div class="sstat"><div class="sstat-n">48K+</div><div class="sstat-l">Units Live</div></div>
+          <div class="sstat"><div class="sstat-n">312</div><div class="sstat-l">Cities</div></div>
+          <div class="sstat"><div class="sstat-n">24/7</div><div class="sstat-l">Support</div></div>
+        </div>
+
+        <div class="scroll-hint">
+          <span>Swipe or click to explore sections →</span>
+          <div class="scroll-arrow">
+            <div class="sarr" onclick="scrollToHPage(1,null)">›</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── H-PAGE 2: BLOOD BANKS ── -->
+    <div class="hpage" id="hp2">
+      <div class="section-inner">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:20px;margin-bottom:8px">
+          <div>
+            <div class="sec-label">Nearby Results</div>
+            <h2 class="sec-title">Blood Banks <span>Near You</span></h2>
+            <p class="sec-sub">Real-time availability — updated every 15 mins</p>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:.8rem;color:var(--muted);margin-bottom:6px">Quick city jump:</div>
+            <button style="background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border:none;padding:8px 18px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.83rem;font-weight:600" onclick="scrollToHPage(2,null)">📍 Kakinada Banks →</button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <button class="ftab active" onclick="ftabFilter(this,'all')">All Banks</button>
+          <button class="ftab" onclick="ftabFilter(this,'Government')">Government</button>
+          <button class="ftab" onclick="ftabFilter(this,'Private')">Private</button>
+          <button class="ftab" onclick="ftabFilter(this,'Hospital')">Hospital</button>
+          <button class="ftab" onclick="ftabFilter(this,'open')">Open Now</button>
+          <button class="ftab" onclick="ftabFilter(this,'24hr')">24 Hours</button>
+        </div>
+
+        <div class="banks-grid" id="banksGrid"></div>
+      </div>
+    </div>
+
+    <!-- ── H-PAGE 3: KAKINADA ── -->
+    <div class="hpage" id="hp3">
+      <div class="kak-header">
+        <div class="kak-badge"><span style="width:7px;height:7px;background:#fff;border-radius:50%;display:inline-block"></span> Live Data</div>
+        <h2>📍 Kakinada Blood Banks</h2>
+        <p>East Godavari District, Andhra Pradesh — Complete blood bank directory with real-time availability</p>
+      </div>
+
+      <div class="kak-body">
+        <!-- Summary -->
+        <div class="kak-summary">
+          <div class="ksum"><div class="ksum-ico">🏥</div><div class="ksum-n">12</div><div class="ksum-l">Total Banks</div></div>
+          <div class="ksum"><div class="ksum-ico">✅</div><div class="ksum-n">9</div><div class="ksum-l">Open Now</div></div>
+          <div class="ksum"><div class="ksum-ico">🩸</div><div class="ksum-n">3,240</div><div class="ksum-l">Units Available</div></div>
+          <div class="ksum"><div class="ksum-ico">🚑</div><div class="ksum-n">4</div><div class="ksum-l">24/7 Banks</div></div>
+        </div>
+
+        <!-- Blood Group Overview -->
+        <div class="blood-overview">
+          <div class="bo-title">🩸 Kakinada — Blood Group Availability Overview</div>
+          <div class="bo-grid" id="kakBloodOverview"></div>
+        </div>
+
+        <!-- Hospital Cards -->
+        <div class="kak-subtitle">🏥 Blood Banks & Hospitals</div>
+        <div class="kak-grid" id="kakGrid"></div>
+      </div>
+    </div>
+
+    <!-- ── H-PAGE 4: MAP (REAL LEAFLET MAP) ── -->
+    <div class="hpage" id="hp4" style="overflow:hidden;display:flex;flex-direction:column">
+      <div class="map-layout" style="flex:1">
+        <div class="map-sidebar">
+          <div class="sec-label">Interactive Map</div>
+          <h2 class="sec-title" style="color:#fff;font-size:1.8rem">Pinpoint<br/><span style="background:linear-gradient(90deg,var(--amber),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Blood Banks</span></h2>
+          <p class="sec-sub">Live map of Kakinada blood banks. Click any marker for details.</p>
+
+          <div class="mfeature"><div class="mfic r">📍</div><div class="mftext"><h4>Live Pins</h4><p>Color-coded by availability status.</p></div></div>
+          <div class="mfeature"><div class="mfic a">⚡</div><div class="mftext"><h4>Real-time</h4><p>Data refreshed every 15 minutes.</p></div></div>
+          <div class="mfeature"><div class="mfic t">🧭</div><div class="mftext"><h4>Navigation</h4><p>Click markers for directions.</p></div></div>
+
+          <div style="margin-top:20px">
+            <div style="color:rgba(255,255,255,.5);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">Filter by blood type</div>
+            <div id="mapFilterBtns" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+          </div>
+
+          <button class="btn-fullmap" style="margin-top:20px" onclick="resetMapView()">🗺️ Reset View</button>
+
+          <!-- Map Legend -->
+          <div style="margin-top:20px;background:rgba(255,255,255,.05);border-radius:12px;padding:14px">
+            <div style="color:rgba(255,255,255,.5);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Legend</div>
+            <div class="lgd"><div class="ldot" style="background:#E8202E"></div>Available (24/7)</div>
+            <div class="lgd" style="margin-top:7px"><div class="ldot" style="background:#FFB300"></div>Limited Stock</div>
+            <div class="lgd" style="margin-top:7px"><div class="ldot" style="background:#00BFA5"></div>Open (Day Hours)</div>
+          </div>
+        </div>
+
+        <!-- REAL LEAFLET MAP CONTAINER -->
+        <div id="leafletMap" style="flex:1;height:100%;min-height:400px;z-index:1"></div>
+      </div>
+    </div>
+
+    <!-- ── H-PAGE 5: HOW IT WORKS ── -->
+    <div class="hpage" id="hp5">
+      <div class="how-inner">
+        <div class="sec-label" style="text-align:center">Simple Process</div>
+        <h2 class="sec-title" style="text-align:center">How <span>BloodLink</span> Works</h2>
+        <p class="sec-sub" style="margin:0 auto;text-align:center">Four simple steps to find the blood you need, fast.</p>
+
+        <div class="how-steps">
+          <div class="step"><div class="stepn sn1">1</div><div class="step-ico">🔍</div><div class="step-ttl">Search Location</div><p class="step-dsc">Enter your city or use GPS auto-detect. Try "Kakinada" for local results.</p></div>
+          <div class="step"><div class="stepn sn2">2</div><div class="step-ico">🩸</div><div class="step-ttl">Select Blood Type</div><p class="step-dsc">Choose required blood group — A+, O−, AB+ and all types supported.</p></div>
+          <div class="step"><div class="stepn sn3">3</div><div class="step-ico">📋</div><div class="step-ttl">View Results</div><p class="step-dsc">See nearby blood banks with live stock counts and contact info.</p></div>
+          <div class="step"><div class="stepn sn4">4</div><div class="step-ico">📞</div><div class="step-ttl">Contact & Go</div><p class="step-dsc">Call directly or get turn-by-turn navigation to save precious time.</p></div>
+        </div>
+
+        <!-- FAQ -->
+        <div style="margin-top:56px;text-align:left;max-width:700px;margin-left:auto;margin-right:auto">
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--ink);text-align:center;margin-bottom:28px">Frequently Asked Questions</h3>
+          <div id="faqList"></div>
+        </div>
+
+        <!-- Donor stats -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px">
+          <div style="background:linear-gradient(135deg,#FFF0F2,#FFF8F0);border-radius:20px;padding:28px;text-align:center;border:1.5px solid rgba(200,20,43,.08)">
+            <div style="font-size:2rem;margin-bottom:10px">❤️</div>
+            <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;background:linear-gradient(135deg,var(--red),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">1 Pint</div>
+            <div style="color:var(--muted);font-size:.83rem;margin-top:4px">of blood can save up to 3 lives</div>
+          </div>
+          <div style="background:linear-gradient(135deg,#FFF5EE,#FFF8F0);border-radius:20px;padding:28px;text-align:center;border:1.5px solid rgba(255,112,67,.08)">
+            <div style="font-size:2rem;margin-bottom:10px">⏱️</div>
+            <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;background:linear-gradient(135deg,var(--orange),var(--amber));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Every 2s</div>
+            <div style="color:var(--muted);font-size:.83rem;margin-top:4px">someone in India needs blood</div>
+          </div>
+          <div style="background:linear-gradient(135deg,#E8FAF8,#FFF8F0);border-radius:20px;padding:28px;text-align:center;border:1.5px solid rgba(0,191,165,.08)">
+            <div style="font-size:2rem;margin-bottom:10px">🧬</div>
+            <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;background:linear-gradient(135deg,var(--teal),var(--sky));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">O−</div>
+            <div style="color:var(--muted);font-size:.83rem;margin-top:4px">universal donor blood type</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── H-PAGE 6: EMERGENCY ── -->
+    <div class="hpage" id="hp6">
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:60px 20px;text-align:center;background:linear-gradient(135deg,var(--red) 0%,var(--red2) 50%,#7D0A1E 100%);position:relative;overflow:hidden">
+        <div style="position:absolute;font-size:260px;opacity:.06;top:-50px;right:-60px;line-height:1;pointer-events:none">🩸</div>
+        <div style="position:absolute;font-size:180px;opacity:.05;bottom:-30px;left:-40px;line-height:1;pointer-events:none">❤️</div>
+
+        <h2 class="emg-title">Need Blood Urgently?</h2>
+        <p class="emg-sub">Our emergency hotline connects you directly to the nearest available blood bank 24/7 — zero wait time.</p>
+
+        <div class="emg-btns">
+          <button class="btn-white" onclick="showToast('📞','Calling Emergency Line','Connecting to 1800-180-0000…')">📞 Call 1800-180-0000</button>
+          <button class="btn-ghost-w" onclick="showToast('📧','Alert Sent!','Emergency request broadcast to nearby donors.')">📧 Send Alert</button>
+        </div>
+
+        <div class="emg-form">
+          <h3>🆘 Request Blood Online</h3>
+          <div class="emg-row">
+            <input class="emg-input" placeholder="Patient Name" id="emgName"/>
+            <input class="emg-input" placeholder="Contact Number" id="emgPhone"/>
+          </div>
+          <div class="emg-row">
+            <select class="emg-input" id="emgBlood">
+              <option value="">Blood Group</option>
+              <option>A+</option>
+              <option>A−</option>
+              <option>B+</option>
+              <option>B−</option>
+              <option>O+</option>
+              <option>O−</option>
+              <option>AB+</option>
+              <option>AB−</option>
+            </select>
+            <input class="emg-input" placeholder="Hospital/City" id="emgCity"/>
+          </div>
+          <input class="emg-input emg-row" placeholder="Additional notes (optional)" id="emgNotes" style="margin-bottom:12px;width:100%"/>
+          <button class="btn-submit-emg" onclick="submitEmergency()">🚨 Submit Emergency Request</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end hscroll -->
+
+  <!-- Page dots -->
+  <div class="page-dots" id="pageDots">
+    <div class="pdot active" onclick="scrollToHPage(0,null)"></div>
+    <div class="pdot" onclick="scrollToHPage(1,null)"></div>
+    <div class="pdot" onclick="scrollToHPage(2,null)"></div>
+    <div class="pdot" onclick="scrollToHPage(3,null)"></div>
+    <div class="pdot" onclick="scrollToHPage(4,null)"></div>
+    <div class="pdot" onclick="scrollToHPage(5,null)"></div>
+  </div>
+</div><!-- end mainApp -->
+
+<!-- MODAL -->
+<div class="modal-ov" id="modalOv" onclick="closeModalOut(event)">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h3 id="mTitle">Blood Bank</h3>
+      <p id="mSub">Details</p>
+    </div>
+    <div class="modal-bd" id="mBody"></div>
+    <div class="modal-ft">
+      <button class="mc" onclick="showToast('📞','Calling…','Connecting you to the blood bank.')">📞 Call Now</button>
+      <button class="md" onclick="openGoogleMaps()">🧭 Directions</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon" id="toastIcon">✅</div>
+  <div><div class="toast-title" id="toastTitle">Title</div><div class="toast-msg" id="toastMsg">Message</div></div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
